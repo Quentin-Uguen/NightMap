@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-white/10;
+  }
+  body {
+    @apply bg-dark-900 text-white antialiased;
+  }
+  ::-webkit-scrollbar {
+    @apply w-1.5;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-800;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-neon-purple/50 rounded-full;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+  .neon-border {
+    @apply border border-neon-purple/30;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-neon-purple to-neon-pink text-white font-semibold
+           px-6 py-3 rounded-2xl transition-all duration-200
+           hover:shadow-neon-purple hover:scale-[1.02]
+           active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply bg-white/5 hover:bg-white/10 text-white font-medium
+           px-6 py-3 rounded-2xl transition-all duration-200
+           border border-white/10 hover:border-neon-purple/30;
+  }
+  .input-field {
+    @apply w-full bg-dark-700 border border-white/10 rounded-xl px-4 py-3
+           text-white placeholder-white/30 outline-none
+           focus:border-neon-purple/60 focus:ring-2 focus:ring-neon-purple/20
+           transition-all duration-200;
+  }
+  .card {
+    @apply glass rounded-2xl p-6 shadow-card;
+  }
+}
+
+/* Mapbox overrides */
+.mapboxgl-map {
+  font-family: "Inter", sans-serif;
+}
+.mapboxgl-popup-content {
+  @apply bg-dark-700 text-white rounded-xl border border-white/10 shadow-card p-0 overflow-hidden;
+  background: #1A1A2E !important;
+  color: white !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(168, 85, 247, 0.3) !important;
+}
+.mapboxgl-popup-tip {
+  border-top-color: rgba(168, 85, 247, 0.3) !important;
+}
+.mapboxgl-ctrl-group {
+  background: #1A1A2E !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+.mapboxgl-ctrl-group button {
+  background: transparent !important;
+  color: white !important;
+}
+.mapboxgl-ctrl-attrib {
+  display: none !important;
+}

@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Better Auth tables ──────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  places        Place[]
+  visits        Visit[]
+  groups        GroupMember[]
+  createdGroups Group[]   @relation("GroupCreator")
+  barathons     Barathon[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ─── NightMap tables ─────────────────────────────────────────────────────────
+
+model Place {
+  id            String      @id @default(cuid())
+  name          String
+  type          PlaceType   @default(bar)
+  lat           Float
+  lng           Float
+  address       String?
+  googlePlaceId String?
+  createdById   String
+  createdAt     DateTime    @default(now())
+
+  createdBy     User        @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  visits        Visit[]
+  barathonStops BarathonStop[]
+}
+
+enum PlaceType {
+  bar
+  cocktail_bar
+  nightclub
+  rooftop
+  beer_hall
+  other
+}
+
+model Visit {
+  id         String   @id @default(cuid())
+  userId     String
+  placeId    String
+  groupId    String?
+  rating     Int?
+  note       String?
+  visitedAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place      Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  group      Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+}
+
+model Group {
+  id          String        @id @default(cuid())
+  name        String
+  inviteCode  String        @unique @default(cuid())
+  createdById String
+  createdAt   DateTime      @default(now())
+
+  createdBy   User          @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  members     GroupMember[]
+  visits      Visit[]
+  barathons   Barathon[]
+}
+
+model GroupMember {
+  groupId   String
+  userId    String
+  joinedAt  DateTime  @default(now())
+  role      GroupRole @default(member)
+
+  group     Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+}
+
+enum GroupRole {
+  admin
+  member
+}
+
+model Barathon {
+  id          String         @id @default(cuid())
+  name        String
+  groupId     String
+  createdById String
+  status      BarathonStatus @default(draft)
+  createdAt   DateTime       @default(now())
+
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  stops       BarathonStop[]
+}
+
+enum BarathonStatus {
+  draft
+  active
+  completed
+}
+
+model BarathonStop {
+  id          String   @id @default(cuid())
+  barathonId  String
+  placeId     String
+  orderIndex  Int
+  done        Boolean  @default(false)
+
+  barathon    Barathon @relation(fields: [barathonId], references: [id], onDelete: Cascade)
+  place       Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+}
