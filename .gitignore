@@ -7,3 +7,6 @@ dist
 .turbo
 .next
 .cache
+.venv
+NightMap_Spec.docx
+pnpm-lock.yaml
