@@ -3,8 +3,8 @@ export type BarathonStatus = "draft" | "active" | "completed";
 export interface Barathon {
   id: string;
   name: string;
-  groupId: string;
-  createdBy: string;
+  groupId: string | null;
+  createdById: string;
   status: BarathonStatus;
   createdAt: Date;
 }

@@ -6,30 +6,32 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palette Neon Maximaliste NightMap
+        // Direction A · Néon Maximaliste
         neon: {
-          purple: "#A855F7",
-          pink: "#EC4899",
-          blue: "#3B82F6",
-          cyan: "#06B6D4",
+          purple: "#a855f7",   // violet
+          pink:   "#ec4899",   // magenta
+          cyan:   "#22d3ee",   // cyan (design token)
+          blue:   "#3B82F6",   // kept for compat
         },
         dark: {
-          900: "#0A0A0F",
-          800: "#111118",
-          700: "#1A1A2E",
-          600: "#16213E",
+          900: "#0a0612",   // bg principal
+          800: "#150a26",   // surfaceSolid
+          700: "#1a0d2e",   // surface/card
+          600: "#2a0a3d",   // gradient blob
           500: "#0F3460",
         },
       },
       backgroundImage: {
-        "gradient-neon": "linear-gradient(135deg, #A855F7 0%, #EC4899 50%, #3B82F6 100%)",
-        "gradient-card": "linear-gradient(135deg, rgba(168,85,247,0.15) 0%, rgba(236,72,153,0.1) 100%)",
+        "gradient-neon":  "linear-gradient(135deg, #a855f7, #ec4899)",
+        "gradient-card":  "linear-gradient(135deg, rgba(168,85,247,0.15), rgba(236,72,153,0.1))",
+        "gradient-bg":    "radial-gradient(ellipse at 30% 20%, #2a0a3d 0%, #0a0612 60%)",
       },
       boxShadow: {
-        "neon-purple": "0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.2)",
-        "neon-pink": "0 0 20px rgba(236, 72, 153, 0.5), 0 0 40px rgba(236, 72, 153, 0.2)",
-        "neon-blue": "0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.2)",
-        "card": "0 4px 24px rgba(0, 0, 0, 0.4)",
+        "neon-purple": "0 0 20px rgba(168,85,247,.5), 0 0 40px rgba(168,85,247,.2)",
+        "neon-pink":   "0 0 20px rgba(236,72,153,.5), 0 0 40px rgba(236,72,153,.2)",
+        "neon-cyan":   "0 0 20px rgba(34,211,238,.5),  0 0 40px rgba(34,211,238,.2)",
+        "neon-blue":   "0 0 20px rgba(59,130,246,.5),  0 0 40px rgba(59,130,246,.2)",
+        "card":        "0 4px 24px rgba(0,0,0,.5)",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
@@ -44,7 +46,7 @@ const config: Config = {
       keyframes: {
         "glow-pulse": {
           "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.6" },
+          "50%":       { opacity: "0.4" },
         },
       },
     },

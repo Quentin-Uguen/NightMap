@@ -13,6 +13,7 @@ model User {
   id            String    @id @default(cuid())
   email         String    @unique
   name          String
+  username      String?   @unique
   emailVerified Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
@@ -25,6 +26,13 @@ model User {
   groups        GroupMember[]
   createdGroups Group[]   @relation("GroupCreator")
   barathons     Barathon[]
+
+  // Amitié — relations bidirectionnelles
+  friendshipsSent     Friendship[] @relation("FriendshipRequester")
+  friendshipsReceived Friendship[] @relation("FriendshipReceiver")
+
+  // Participation à des barathons (ami ajouté à un circuit)
+  barathonParticipations BarathonParticipant[]
 }
 
 model Session {
@@ -141,14 +149,47 @@ enum GroupRole {
 model Barathon {
   id          String         @id @default(cuid())
   name        String
-  groupId     String
+  groupId     String?
   createdById String
   status      BarathonStatus @default(draft)
   createdAt   DateTime       @default(now())
 
-  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group       Group?         @relation(fields: [groupId], references: [id], onDelete: Cascade)
   createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
   stops       BarathonStop[]
+  participants BarathonParticipant[]
+}
+
+model BarathonParticipant {
+  barathonId String
+  userId     String
+  joinedAt   DateTime @default(now())
+
+  barathon   Barathon @relation(fields: [barathonId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([barathonId, userId])
+}
+
+model Friendship {
+  id          String          @id @default(cuid())
+  requesterId String
+  receiverId  String
+  status      FriendshipStatus @default(pending)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  requester   User @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver    User @relation("FriendshipReceiver",  fields: [receiverId],  references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([receiverId, status])
+  @@index([requesterId, status])
+}
+
+enum FriendshipStatus {
+  pending
+  accepted
 }
 
 enum BarathonStatus {

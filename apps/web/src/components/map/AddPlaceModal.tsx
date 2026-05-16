@@ -3,19 +3,21 @@ import { X } from "lucide-react";
 import type { PlaceType } from "@nightmap/types";
 import { PLACE_TYPE_LABELS, PLACE_TYPE_EMOJI } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { T } from "@/lib/theme";
 
 const PLACE_TYPES: PlaceType[] = ["bar", "cocktail_bar", "nightclub", "rooftop", "beer_hall", "other"];
 
 interface AddPlaceModalProps {
   lat: number;
   lng: number;
+  initialName?: string;
   onConfirm: (data: { name: string; type: PlaceType }) => void;
   onClose: () => void;
   loading?: boolean;
 }
 
-export default function AddPlaceModal({ lat, lng, onConfirm, onClose, loading }: AddPlaceModalProps) {
-  const [name, setName] = useState("");
+export default function AddPlaceModal({ lat, lng, initialName, onConfirm, onClose, loading }: AddPlaceModalProps) {
+  const [name, setName] = useState(initialName ?? "");
   const [type, setType] = useState<PlaceType>("bar");
 
   function handleSubmit(e: React.FormEvent) {
@@ -25,22 +27,22 @@ export default function AddPlaceModal({ lat, lng, onConfirm, onClose, loading }:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" style={{ background: "rgba(0,0,0,.55)", backdropFilter: "blur(8px)" }}>
       <div className="w-full max-w-md card neon-border animate-in slide-in-from-bottom-4 duration-200">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-semibold text-lg">Ajouter un lieu</h3>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-colors">
+          <h3 className="font-semibold text-lg" style={{ color: T.text }}>Ajouter un lieu</h3>
+          <button onClick={onClose} className="p-2 rounded-xl transition-colors" style={{ color: T.textDim }}>
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-white/40 mb-5">
+        <p className="text-xs mb-5" style={{ color: T.textMute }}>
           📍 {lat.toFixed(5)}, {lng.toFixed(5)}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-sm text-white/60 mb-1.5 block">Nom du lieu</label>
+            <label className="text-sm mb-1.5 block" style={{ color: T.textDim }}>Nom du lieu</label>
             <input
               autoFocus
               type="text"
@@ -53,22 +55,30 @@ export default function AddPlaceModal({ lat, lng, onConfirm, onClose, loading }:
           </div>
 
           <div>
-            <label className="text-sm text-white/60 mb-2 block">Type</label>
+            <label className="text-sm mb-2 block" style={{ color: T.textDim }}>Type</label>
             <div className="grid grid-cols-3 gap-2">
-              {PLACE_TYPES.map((t) => (
+              {PLACE_TYPES.map((tp) => (
                 <button
-                  key={t}
+                  key={tp}
                   type="button"
-                  onClick={() => setType(t)}
-                  className={cn(
-                    "flex flex-col items-center gap-1 p-3 rounded-xl border text-xs font-medium transition-all",
-                    type === t
-                      ? "border-neon-purple/60 bg-neon-purple/20 text-white shadow-neon-purple"
-                      : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:bg-white/10"
-                  )}
+                  onClick={() => setType(tp)}
+                  className={cn("flex flex-col items-center gap-1 p-3 rounded-xl border text-xs font-medium transition-all")}
+                  style={type === tp
+                    ? {
+                        borderColor: `${T.violet}99`,
+                        background: `${T.violet}33`,
+                        color: T.text,
+                        boxShadow: `0 0 18px ${T.violet}55`,
+                      }
+                    : {
+                        borderColor: T.border,
+                        background: T.surface,
+                        color: T.textDim,
+                      }
+                  }
                 >
-                  <span className="text-xl">{PLACE_TYPE_EMOJI[t]}</span>
-                  {PLACE_TYPE_LABELS[t]}
+                  <span className="text-xl">{PLACE_TYPE_EMOJI[tp]}</span>
+                  {PLACE_TYPE_LABELS[tp]}
                 </button>
               ))}
             </div>
